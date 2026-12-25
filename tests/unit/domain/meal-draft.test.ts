@@ -7,7 +7,6 @@ import {
   mealRecording,
   newMealDraft,
   NO_FOOD_NAME_REFUSAL,
-  NO_FOOD_REFUSAL,
   NO_TIME_REFUSAL,
   recordedFoods,
   repeatMealDraft,
@@ -185,14 +184,12 @@ describe('mealDraftRefusal', () => {
     expect(mealDraftRefusal(mealDraft({ time: ' 7:05 ' }))).toBeNull();
   });
 
-  it('requires at least one food that is complete enough to record', () => {
-    expect(mealDraftRefusal(mealDraft({ foods: [] }))).toBe(NO_FOOD_REFUSAL);
-    expect(mealDraftRefusal(mealDraft({ foods: [foodDraft({ foodType: null })] }))).toBe(
-      'Add at least one food.',
-    );
+  it('requires no food: a meal saves with none, or with only an incomplete one', () => {
+    expect(mealDraftRefusal(mealDraft({ foods: [] }))).toBeNull();
+    expect(mealDraftRefusal(mealDraft({ foods: [foodDraft({ foodType: null })] }))).toBeNull();
   });
 
-  it('asks for the time before it asks for a food', () => {
+  it('still requires a time when there are no foods', () => {
     expect(mealDraftRefusal(mealDraft({ time: '', foods: [] }))).toBe(NO_TIME_REFUSAL);
   });
 
@@ -212,7 +209,14 @@ describe('mealDraftRefusal', () => {
 describe('mealRecording', () => {
   it('is nothing for a refused draft', () => {
     expect(mealRecording(mealDraft({ time: '' }))).toBeNull();
-    expect(mealRecording(mealDraft({ foods: [] }))).toBeNull();
+  });
+
+  it('records a meal with no foods, and leaves an incomplete food out of it', () => {
+    expect(mealRecording(mealDraft({ foods: [] }))).toMatchObject({ foods: [] });
+    expect(mealRecording(mealDraft({ foods: [foodDraft({ foodType: null })] }))).toMatchObject({
+      glucoseBefore: 120,
+      foods: [],
+    });
   });
 
   it('turns the text into numbers once, against the date of the draft', () => {

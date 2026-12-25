@@ -232,25 +232,45 @@ describe('historyRows: a meal cell', () => {
     });
   });
 
-  it('is awaiting, and opens that meal, when the view has no reading to show', () => {
+  const awaitingMeal = (readings: readonly string[], said: string) => ({
+    kind: 'awaiting',
+    readings,
+    name: `Thu 10 Breakfast ${said}`,
+    target: { kind: 'meal', id: 'b2', eatenOn: '2026-09-10' },
+    foods: ['Oats'],
+    dimmed: false,
+  });
+
+  it('is awaiting with the half that is recorded, beside a dash, when the after reading is missing', () => {
     const noAfter = recent('2026-09-10', '07:30', { id: 'b2', glucoseAfter: null });
-    const awaiting = {
-      kind: 'awaiting',
-      name: 'Thu 10 Breakfast recorded, no reading yet',
-      target: { kind: 'meal', id: 'b2', eatenOn: '2026-09-10' },
-      foods: ['Oats'],
-      dimmed: false,
-    };
+    const half = awaitingMeal(['110', '\u2014'], 'before 110, after no reading yet');
     expect(cellsFor(windowOf([noAfter]), '2026-09-10', 'before')[0]).toMatchObject({
       kind: 'filled',
       readings: ['110'],
     });
-    expect(cellsFor(windowOf([noAfter]), '2026-09-10', 'change')[0]).toEqual(awaiting);
-    expect(cellsFor(windowOf([noAfter]), '2026-09-10', 'both')[0]).toEqual(awaiting);
+    expect(cellsFor(windowOf([noAfter]), '2026-09-10', 'change')[0]).toEqual(half);
+    expect(cellsFor(windowOf([noAfter]), '2026-09-10', 'both')[0]).toEqual(half);
+  });
 
+  it('is awaiting when the before reading is missing, and shows the after reading only outside Before', () => {
     const noBefore = recent('2026-09-10', '07:30', { id: 'b2', glucoseBefore: null });
-    expect(cellsFor(windowOf([noBefore]), '2026-09-10', 'before')[0]).toEqual(awaiting);
-    expect(cellsFor(windowOf([noBefore]), '2026-09-10', 'change')[0]).toEqual(awaiting);
+    expect(cellsFor(windowOf([noBefore]), '2026-09-10', 'before')[0]).toEqual(
+      awaitingMeal([], 'recorded, no reading yet'),
+    );
+    expect(cellsFor(windowOf([noBefore]), '2026-09-10', 'change')[0]).toEqual(
+      awaitingMeal(['\u2014', '192'], 'before no reading yet, after 192'),
+    );
+  });
+
+  it('is awaiting with no readings at all when neither half is recorded', () => {
+    const neither = recent('2026-09-10', '07:30', {
+      id: 'b2',
+      glucoseBefore: null,
+      glucoseAfter: null,
+    });
+    const bare = awaitingMeal([], 'recorded, no reading yet');
+    expect(cellsFor(windowOf([neither]), '2026-09-10', 'before')[0]).toEqual(bare);
+    expect(cellsFor(windowOf([neither]), '2026-09-10', 'both')[0]).toEqual(bare);
   });
 
   it('puts each meal in the column of its slot and the row of its own date', () => {
@@ -328,22 +348,38 @@ describe('historyRows: the night cell', () => {
     });
   });
 
-  it('is awaiting when the night is recorded with no reading this view can show', () => {
-    const awaiting = {
-      kind: 'awaiting',
-      name: 'Thu 10 Night recorded, no reading yet',
-      target: { kind: 'night', nightOn: '2026-09-10' },
-      foods: [],
-      dimmed: false,
-    };
-    const noBedtime = windowOf([nextMorning], [night('2026-09-10', null)]);
-    expect(cellsFor(noBedtime, '2026-09-10', 'before')[3]).toEqual(awaiting);
-    expect(cellsFor(noBedtime, '2026-09-10', 'change')[3]).toEqual(awaiting);
+  const awaitingNight = (readings: readonly string[], said: string) => ({
+    kind: 'awaiting',
+    readings,
+    name: `Thu 10 Night ${said}`,
+    target: { kind: 'night', nightOn: '2026-09-10' },
+    foods: [],
+    dimmed: false,
+  });
 
+  it('is awaiting with the morning beside a dash when the bedtime reading is missing', () => {
+    const noBedtime = windowOf([nextMorning], [night('2026-09-10', null)]);
+    expect(cellsFor(noBedtime, '2026-09-10', 'before')[3]).toEqual(
+      awaitingNight([], 'recorded, no reading yet'),
+    );
+    expect(cellsFor(noBedtime, '2026-09-10', 'change')[3]).toEqual(
+      awaitingNight(['\u2014', '104'], 'bedtime no reading yet, morning 104'),
+    );
+  });
+
+  it('is awaiting with the bedtime beside a dash until the next breakfast is measured', () => {
     const noMorning = windowOf([], [night('2026-09-10', 120)]);
-    expect(cellsFor(noMorning, '2026-09-10', 'change')[3]).toEqual(awaiting);
-    expect(cellsFor(noMorning, '2026-09-10', 'both')[3]).toEqual(awaiting);
+    const half = awaitingNight(['120', '\u2014'], 'bedtime 120, morning no reading yet');
+    expect(cellsFor(noMorning, '2026-09-10', 'change')[3]).toEqual(half);
+    expect(cellsFor(noMorning, '2026-09-10', 'both')[3]).toEqual(half);
     expect(cellsFor(noMorning, '2026-09-10', 'before')[3]?.kind).toBe('filled');
+  });
+
+  it('is awaiting with no readings at all when neither half is recorded', () => {
+    const neither = windowOf([], [night('2026-09-10', null)]);
+    expect(cellsFor(neither, '2026-09-10', 'change')[3]).toEqual(
+      awaitingNight([], 'recorded, no reading yet'),
+    );
   });
 
   it("does not take a lunch for the next morning's reading", () => {
