@@ -156,7 +156,7 @@ const bringUp = async (): Promise<LocalStack> => {
     VITE_SUPABASE_ANON_KEY: status.ANON_KEY,
   });
 
-  const { origin, server } = await serveStatic(join(repositoryRoot, 'dist'));
+  const { origin } = await serveStatic(join(repositoryRoot, 'dist'));
 
   return {
     supabaseUrl: status.API_URL,

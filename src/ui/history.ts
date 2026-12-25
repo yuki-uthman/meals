@@ -188,11 +188,7 @@ const monthSeparator = (month: string, columns: number): HTMLElement => {
   return line;
 };
 
-const gridTable = (
-  rows: readonly HistoryRow[],
-  view: HistoryView,
-  handlers: HistoryHandlers,
-): HTMLElement => {
+const gridTable = (rows: readonly HistoryRow[], handlers: HistoryHandlers): HTMLElement => {
   const table = document.createElement('table');
   table.className = 'history__grid';
 
@@ -206,7 +202,7 @@ const gridTable = (
   // Every header, the night's included, is drawn the same way: upper case, bold,
   // letter-spaced. A transform changes only how a word is drawn, never the text a
   // reader or an oracle reads back.
-  historyHeaders(view).forEach((header) => {
+  historyHeaders().forEach((header) => {
     const cell = element('th', 'history__header', header);
     cell.setAttribute('scope', 'col');
     headRow.append(cell);
@@ -399,7 +395,7 @@ export const historyScreen = (view: HistoryScreenView, handlers: HistoryHandlers
   region.className = HISTORY_SCROLLER_CLASS;
   region.setAttribute('aria-label', HISTORY_REGION_LABEL);
   const rows = view.state.rows;
-  region.append(gridTable(searchHistoryRows(rows, view.query), view.view, handlers));
+  region.append(gridTable(searchHistoryRows(rows, view.query), handlers));
 
   /**
    * Searching redraws THE GRID and nothing else, as Lookup's field does: rebuilding
@@ -411,7 +407,7 @@ export const historyScreen = (view: HistoryScreenView, handlers: HistoryHandlers
   const search = searchField(view.query, view.state.foods, (typed) => {
     handlers.onQuery(typed);
     const scrolled = region.scrollTop;
-    region.replaceChildren(gridTable(searchHistoryRows(rows, typed), view.view, handlers));
+    region.replaceChildren(gridTable(searchHistoryRows(rows, typed), handlers));
     region.scrollTop = scrolled;
   });
 

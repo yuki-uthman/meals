@@ -71,7 +71,6 @@ export type MealDraft = {
 export const NO_FOOD_REFUSAL = 'Add at least one food.';
 export const NO_TIME_REFUSAL = 'Enter a time.';
 export const NO_FOOD_NAME_REFUSAL = 'Name the food.';
-export const NO_FOOD_TYPE_REFUSAL = 'Choose a food type.';
 
 /** The unit a new food opens on: grams, the commonest of the brief's five. */
 const DEFAULT_UNIT: AmountUnit = 'g';
@@ -176,13 +175,6 @@ export const withoutFood = <D extends WithFoods>(draft: D, index: number): D => 
   ...draft,
   foods: draft.foods.filter((_, at) => at !== index),
 });
-
-/** Why this food cannot be added yet, or null when it can. */
-export const foodDraftRefusal = (food: FoodDraft): string | null => {
-  if (food.name.trim() === '') return NO_FOOD_NAME_REFUSAL;
-  if (food.foodType === null) return NO_FOOD_TYPE_REFUSAL;
-  return null;
-};
 
 // ------------------------------------------------------------- recording
 

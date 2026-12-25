@@ -207,7 +207,7 @@ const start = (): void => {
    * back to; a form opened on Today has none, because the way out of one is
    * Cancel or Save.
    */
-  let formSection: ShellTab | undefined = undefined;
+  let formSection: ShellTab | undefined;
   /**
    * The meal being looked at, and every instance of its foods. Both are held
    * here rather than in the screen, for the same reason a draft is: the screen
@@ -227,7 +227,7 @@ const start = (): void => {
    * that section's navigation and names it on the way back, and an edit made from
    * the detail returns to it on saving.
    */
-  let detailSection: ShellTab | undefined = undefined;
+  let detailSection: ShellTab | undefined;
   let mealDraft: MealDraft | null = null;
   let foodDraft: FoodDraft | null = null;
   /**

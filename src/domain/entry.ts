@@ -268,8 +268,6 @@ export const dayCards = (log: DayLog): readonly DayCard[] => {
   return [...fixed, ...inSlot('snack').map(mealCard), night];
 };
 
-export const emptyDayLog = (date: IsoDate): DayLog => ({ date, meals: [], nightInsulin: [] });
-
 /** Today as the reader's own calendar date, not UTC's. */
 export const localToday = (now: Date = new Date()): IsoDate =>
   `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(
