@@ -939,8 +939,14 @@ const assertCell = async (
   if (isPartial(expected)) {
     // Half a pair: the half that is recorded is shown, but no band, because a change needs
     // both readings and a missing one is never drawn as a change of zero.
-    await expect(located.locator('[data-level-band]'), `${where} carries no level band`).toHaveCount(0);
-    await expect(located.locator('[data-change-band]'), `${where} carries no change band`).toHaveCount(0);
+    await expect(
+      located.locator('[data-level-band]'),
+      `${where} carries no level band`,
+    ).toHaveCount(0);
+    await expect(
+      located.locator('[data-change-band]'),
+      `${where} carries no change band`,
+    ).toHaveCount(0);
     for (const fragment of expected.partial) {
       expect(text, `${where} still shows the recorded ${fragment}`).toContain(fragment);
     }

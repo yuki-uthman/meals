@@ -331,7 +331,7 @@ test('a meal is logged again with only its foods copied, as a separate record th
   expect(await scrollsHorizontally(phone)).toBe(false);
 });
 
-test("logging again over a dinner already begun today replaces it, keeping only its before reading", async ({
+test('logging again over a dinner already begun today replaces it, keeping only its before reading', async ({
   browser,
 }) => {
   const admin = createClient(stack.supabaseUrl, stack.serviceRoleKey, {
