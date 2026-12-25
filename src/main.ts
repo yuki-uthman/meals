@@ -13,6 +13,7 @@ import { createSupabaseClient } from './adapters/supabase/client';
 import { supabaseIdentity } from './adapters/supabase/identity';
 import { supabaseLogStore } from './adapters/supabase/log-store';
 import {
+  FIXED_SLOTS,
   localToday,
   shiftDate,
   type AmountUnit,
@@ -1267,8 +1268,33 @@ const start = (): void => {
     const opening = localToday();
     if (!(await loadMealHistory())) return;
 
+    // A day holds one breakfast, lunch and dinner. When today already has one in the
+    // source's slot, the repeat replaces it: the draft carries that row's id so the
+    // save updates it instead of writing a second dinner. Snacks may repeat freely.
+    let draft = repeatMealDraft(source, opening);
+    if (FIXED_SLOTS.includes(source.slot)) {
+      const today = await logStore.dayLog(opening);
+      if (today.kind === 'session-ended') {
+        await endSession(today.message);
+        return;
+      }
+      if (today.kind === 'loaded') {
+        const existing = today.log.meals.find((meal) => meal.slot === source.slot);
+        if (existing !== undefined) {
+          // Replace that row, carrying over only its before reading: it was taken
+          // for this very meal, so it is filled in rather than asked for again.
+          // Everything else starts fresh, as in any repeat.
+          draft = {
+            ...draft,
+            mealId: existing.id,
+            glucoseBefore: mealDraftFrom(existing, opening).glucoseBefore,
+          };
+        }
+      }
+    }
+
     date = opening;
-    mealDraft = repeatMealDraft(source, opening);
+    mealDraft = draft;
     clearDetail();
     foodDraft = null;
     nightDraft = null;
