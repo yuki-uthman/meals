@@ -467,10 +467,7 @@ const byStartSection = (
   return section;
 };
 
-export const lookupScreen = (
-  view: LookupScreenView,
-  handlers: LookupHandlers,
-): HTMLElement => {
+export const lookupScreen = (view: LookupScreenView, handlers: LookupHandlers): HTMLElement => {
   const screen = element('div', 'lookup-screen');
   screen.append(tabStrip(view.tab, handlers));
 

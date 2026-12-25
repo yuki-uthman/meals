@@ -48,11 +48,9 @@ export const MATCH_LIMIT = 8;
 export const normalisedName = (name: string): string => name.trim().toLowerCase();
 
 /** When a food was last put to use, which is what the offer is ordered by. */
-const usedAt = (food: CatalogueFood): number =>
-  (food.lastEatenAt ?? food.addedAt).getTime();
+const usedAt = (food: CatalogueFood): number => (food.lastEatenAt ?? food.addedAt).getTime();
 
-const byMostRecentlyUsed = (a: CatalogueFood, b: CatalogueFood): number =>
-  usedAt(b) - usedAt(a);
+const byMostRecentlyUsed = (a: CatalogueFood, b: CatalogueFood): number => usedAt(b) - usedAt(a);
 
 /**
  * The foods to offer beneath the name field: the ones whose normalised name
@@ -79,8 +77,7 @@ export const matchingFoods = (
 export const exactlyNamedFood = (
   catalogue: readonly CatalogueFood[],
   typed: string,
-): CatalogueFood | null =>
-  catalogue.find((food) => food.name.trim() === typed.trim()) ?? null;
+): CatalogueFood | null => catalogue.find((food) => food.name.trim() === typed.trim()) ?? null;
 
 /**
  * The food this typed name already is as IDENTITY -- normalised, so differing only

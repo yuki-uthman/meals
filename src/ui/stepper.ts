@@ -11,11 +11,7 @@ import { stepDose } from '../domain/number-entry';
 export const DECREASE_DOSE = 'Decrease dose';
 export const INCREASE_DOSE = 'Increase dose';
 
-const stepButton = (
-  name: string,
-  face: string,
-  onPress: () => void,
-): HTMLButtonElement => {
+const stepButton = (name: string, face: string, onPress: () => void): HTMLButtonElement => {
   const button = document.createElement('button');
   button.className = 'stepper__button';
   button.type = 'button';

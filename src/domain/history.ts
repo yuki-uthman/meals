@@ -277,8 +277,7 @@ export const historyMonthLabel = (date: IsoDate): string =>
   localDate(date).toLocaleDateString(undefined, { month: 'long' });
 
 /** Its day and its column, and that there is nothing in it yet. */
-const emptyName = (label: string, column: string): string =>
-  `${label} ${column} nothing recorded`;
+const emptyName = (label: string, column: string): string => `${label} ${column} nothing recorded`;
 
 const empty = (label: string, column: string, target: CellTarget): EmptyCell => ({
   kind: 'empty',

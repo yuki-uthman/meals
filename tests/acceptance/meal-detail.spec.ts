@@ -1,7 +1,12 @@
 import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { startLocalStack, type LocalStack } from '../support/local-stack';
-import { createAccounts, removeAccounts, type Account, type SeededAccounts } from '../support/accounts';
+import {
+  createAccounts,
+  removeAccounts,
+  type Account,
+  type SeededAccounts,
+} from '../support/accounts';
 
 /**
  * Public oracle for value 6: the meal detail and every instance of the same foods.
@@ -70,11 +75,7 @@ const THE_FOODS: readonly SeedFood[] = [
   { name: 'Cucumber salad', foodType: 'vegetable', amount: 80, unit: 'g' },
 ];
 
-const seedDinner = async (
-  admin: SupabaseClient,
-  owner: Account,
-  meal: SeedMeal,
-): Promise<void> => {
+const seedDinner = async (admin: SupabaseClient, owner: Account, meal: SeedMeal): Promise<void> => {
   const inserted = await admin
     .from('meals')
     .insert({
@@ -279,9 +280,7 @@ test('opening a meal shows what was eaten and every instance of the same foods, 
   expect(summary).toContain('80 g');
 
   // The instance list: counted in the heading and exactly that many rows.
-  await expect(
-    phone.getByRole('heading', { name: INSTANCES_HEADING }),
-  ).toBeVisible();
+  await expect(phone.getByRole('heading', { name: INSTANCES_HEADING })).toBeVisible();
   await expect(instanceRows(phone), 'one row per instance of these foods').toHaveCount(4);
 
   const expected = [
@@ -336,20 +335,30 @@ test('the detail offers an Edit control, so a meal is read first and corrected o
   // One Edit control, named for the meal's slot as the card's is.
   const edit = phone.getByRole('button', { name: /^edit dinner$/i });
   await expect(edit, 'the detail carries exactly one Edit control').toHaveCount(1);
-  await expect(edit, 'the pill reads Edit alone; the slot is in its accessible name').toHaveText('Edit');
+  await expect(edit, 'the pill reads Edit alone; the slot is in its accessible name').toHaveText(
+    'Edit',
+  );
 
   // It is a pill ON the meal's card, at its top right: inside the detail region, on the
   // same row as the slot label, and against the card's right edge -- not a row of its own.
-  await expect(detail.getByRole('button', { name: /^edit dinner$/i }), 'Edit is on the card').toHaveCount(1);
+  await expect(
+    detail.getByRole('button', { name: /^edit dinner$/i }),
+    'Edit is on the card',
+  ).toHaveCount(1);
   const box = await detail.boundingBox();
   const pill = await edit.boundingBox();
   const slot = await detail.getByText('Dinner', { exact: true }).boundingBox();
-  if (box === null || pill === null || slot === null) throw new Error('the card, pill or slot has no box');
+  if (box === null || pill === null || slot === null)
+    throw new Error('the card, pill or slot has no box');
   expect(pill.y, 'the pill shares the slot label row').toBeLessThan(slot.y + slot.height);
   expect(pill.y + pill.height, 'the pill shares the slot label row').toBeGreaterThan(slot.y);
   expect(pill.x, 'the pill is to the right of the slot label').toBeGreaterThan(slot.x + slot.width);
-  expect(box.x + box.width - (pill.x + pill.width), 'the pill sits at the right edge').toBeLessThan(32);
-  const radius = await edit.evaluate((node) => parseFloat(getComputedStyle(node).borderTopLeftRadius));
+  expect(box.x + box.width - (pill.x + pill.width), 'the pill sits at the right edge').toBeLessThan(
+    32,
+  );
+  const radius = await edit.evaluate((node) =>
+    parseFloat(getComputedStyle(node).borderTopLeftRadius),
+  );
   expect(radius, 'the pill has fully rounded ends').toBeGreaterThanOrEqual(pill.height / 2);
 
   await edit.click();

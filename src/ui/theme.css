@@ -151,9 +151,7 @@ h4,
   max-width: 40rem;
   margin: 0 auto;
   padding: var(--space-4);
-  padding-bottom: calc(
-    var(--nav-height) + env(safe-area-inset-bottom, 0px) + var(--space-5)
-  );
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px) + var(--space-5));
 }
 
 /* A screen that manages its OWN scrolling -- History -- fits the viewport instead:
@@ -947,7 +945,9 @@ label {
   padding: 0.5rem;
   border-radius: 50%;
   background: var(--danger-wash);
-  transition: background-color 120ms ease-out, transform 120ms ease-out;
+  transition:
+    background-color 120ms ease-out,
+    transform 120ms ease-out;
 }
 
 .food-list__remove:active svg {

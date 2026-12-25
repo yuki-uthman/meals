@@ -73,11 +73,7 @@ type SeedMeal = {
  * through the service role outside the browser, like every other fixture row, so the
  * browser only ever reads as the signed-in account.
  */
-const seedMeal = async (
-  admin: SupabaseClient,
-  owner: Account,
-  meal: SeedMeal,
-): Promise<void> => {
+const seedMeal = async (admin: SupabaseClient, owner: Account, meal: SeedMeal): Promise<void> => {
   const inserted = await admin
     .from('meals')
     .insert({
@@ -298,7 +294,7 @@ test('the Today screen shows a card per logged meal, an empty slot card and the 
 
   const night = await card(phone, 'Night insulin');
   expect(await textOf(night)).toContain('18 u at 22:30');
-  expect(await recordedTextOf(night), 'the night dose is the account\'s own data').toContain(
+  expect(await recordedTextOf(night), "the night dose is the account's own data").toContain(
     '18 u at 22:30',
   );
 

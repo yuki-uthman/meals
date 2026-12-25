@@ -126,8 +126,7 @@ const dim = (control: HTMLElement, dimmed: boolean): HTMLElement => {
  */
 const filledCell = (cell: FilledCell, handlers: HistoryHandlers): HTMLElement => {
   const control = document.createElement('button');
-  control.className =
-    cell.readings.length > 1 ? 'history__tap history__tap--pair' : 'history__tap';
+  control.className = cell.readings.length > 1 ? 'history__tap history__tap--pair' : 'history__tap';
   control.type = 'button';
   control.setAttribute('aria-label', cell.name);
   control.setAttribute(
@@ -189,7 +188,11 @@ const monthSeparator = (month: string, columns: number): HTMLElement => {
   return line;
 };
 
-const gridTable = (rows: readonly HistoryRow[], view: HistoryView, handlers: HistoryHandlers): HTMLElement => {
+const gridTable = (
+  rows: readonly HistoryRow[],
+  view: HistoryView,
+  handlers: HistoryHandlers,
+): HTMLElement => {
   const table = document.createElement('table');
   table.className = 'history__grid';
 
@@ -364,10 +367,7 @@ const searchField = (
   return box;
 };
 
-export const historyScreen = (
-  view: HistoryScreenView,
-  handlers: HistoryHandlers,
-): HTMLElement => {
+export const historyScreen = (view: HistoryScreenView, handlers: HistoryHandlers): HTMLElement => {
   const screen = element('div', 'history-screen');
   // The view and nothing else: there is no period control, because the grid runs
   // back to ninety days or the earliest recorded entry, whichever is earlier, and

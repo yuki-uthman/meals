@@ -1,7 +1,12 @@
 import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { startLocalStack, type LocalStack } from '../support/local-stack';
-import { createAccounts, removeAccounts, type Account, type SeededAccounts } from '../support/accounts';
+import {
+  createAccounts,
+  removeAccounts,
+  type Account,
+  type SeededAccounts,
+} from '../support/accounts';
 
 /**
  * Public oracle for value 4: recording night insulin.
@@ -303,9 +308,7 @@ test('the night dose is recorded and the last five nights read as dose and next-
   // Yesterday's lunch reads 200. The morning belongs to the BREAKFAST, so 200 must appear
   // nowhere in the list.
   const listedText = (await rows.allInnerTexts()).join(' | ').replace(/\s+/g, ' ');
-  expect(listedText, 'the morning is the breakfast, not a later meal').not.toContain(
-    '200',
-  );
+  expect(listedText, 'the morning is the breakfast, not a later meal').not.toContain('200');
 
   expect(await scrollsHorizontally(phone)).toBe(false);
 
@@ -351,7 +354,9 @@ test('the night dose is recorded and the last five nights read as dose and next-
 
   // Tonight is now one of the recorded nights, but it is not strictly before the date
   // being recorded, so the list is still the same five nights.
-  await expect(await nightRows(phone), 'the list stays the five nights before today').toHaveCount(5);
+  await expect(await nightRows(phone), 'the list stays the five nights before today').toHaveCount(
+    5,
+  );
 
   await doseField(phone).fill('');
   await save(phone);

@@ -15,13 +15,7 @@
 // blank panel reads as 'nothing has ever happened', which is a different claim.
 
 import { changeBand, type ChangeBand } from './band';
-import {
-  changeText,
-  doseText,
-  type FoodPortion,
-  type IsoDate,
-  type MealSlot,
-} from './entry';
+import { changeText, doseText, type FoodPortion, type IsoDate, type MealSlot } from './entry';
 import type { FoodDraft, MealDraft } from './meal-draft';
 import { instanceDateText, sameFoods, type MealInstance } from './meal-identity';
 
@@ -106,9 +100,7 @@ const draftPortions = (foods: readonly FoodDraft[]): readonly FoodPortion[] =>
     const name = food.name.trim();
     if (name === '') return [];
     const amount = numberOf(food.amount);
-    return [
-      { name, foodType: food.foodType, amount, unit: amount === null ? null : food.unit },
-    ];
+    return [{ name, foodType: food.foodType, amount, unit: amount === null ? null : food.unit }];
   });
 
 /** Newest first: by the day the meal belongs to, then by its clock time. */
@@ -128,10 +120,7 @@ const newestFirst = (a: Measured, b: Measured): number => {
  * zero would be reporting something that never happened -- even though such an
  * occasion may well be the most recent one on the calendar.
  */
-const basisCandidates = (
-  history: readonly MealInstance[],
-  draft: MealDraft,
-): readonly Measured[] =>
+const basisCandidates = (history: readonly MealInstance[], draft: MealDraft): readonly Measured[] =>
   history
     .filter((instance) => instance.id !== draft.mealId)
     .filter((instance) => instance.slot === draft.slot)
@@ -180,9 +169,7 @@ export const expectedAfterView = (
 
   // Doses are compared as numbers, so 6 and 6.00 are the same dose -- and 6 and
   // 7 are different doses, which is the whole point of matching on it.
-  const basis = candidates.find(
-    (candidate) => candidate.instance.insulinUnits === dose,
-  );
+  const basis = candidates.find((candidate) => candidate.instance.insulinUnits === dose);
   if (basis === undefined) {
     return {
       kind: 'reason',

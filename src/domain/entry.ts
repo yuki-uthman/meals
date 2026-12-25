@@ -17,13 +17,7 @@ export const MEAL_SLOTS: readonly MealSlot[] = ['breakfast', 'lunch', 'dinner', 
  * meal_foods.food_type allows, so this list and the migration say the same thing.
  */
 export type FoodType =
-  | 'carb-heavy'
-  | 'protein'
-  | 'vegetable'
-  | 'fruit'
-  | 'dairy'
-  | 'mixed dish'
-  | 'drink';
+  'carb-heavy' | 'protein' | 'vegetable' | 'fruit' | 'dairy' | 'mixed dish' | 'drink';
 
 export const FOOD_TYPES: readonly FoodType[] = [
   'carb-heavy',
@@ -133,7 +127,8 @@ const amountText = (value: number): string =>
 
 export const foodText = (food: FoodPortion): string => {
   if (food.amount === null) return food.name;
-  const measure = food.unit === null ? amountText(food.amount) : `${amountText(food.amount)} ${food.unit}`;
+  const measure =
+    food.unit === null ? amountText(food.amount) : `${amountText(food.amount)} ${food.unit}`;
   return `${food.name} ${measure}`;
 };
 

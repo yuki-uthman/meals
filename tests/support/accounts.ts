@@ -20,7 +20,10 @@ export type SeededAccounts = {
 };
 
 const ownerCredentials = { email: 'owner-a@example.test', password: 'correct-horse-A1' } as const;
-const strangerCredentials = { email: 'stranger-b@example.test', password: 'correct-horse-B2' } as const;
+const strangerCredentials = {
+  email: 'stranger-b@example.test',
+  password: 'correct-horse-B2',
+} as const;
 
 const adminClient = (stack: LocalStack) =>
   createClient(stack.supabaseUrl, stack.serviceRoleKey, {
@@ -61,20 +64,28 @@ export const createAccounts = async (
   await removeAccounts(stack, prefix);
   const admin = adminClient(stack);
 
-  const createAccount = async (credentials: { email: string; password: string }): Promise<Account> => {
+  const createAccount = async (credentials: {
+    email: string;
+    password: string;
+  }): Promise<Account> => {
     const { data, error } = await admin.auth.admin.createUser({
       email: credentials.email,
       password: credentials.password,
       email_confirm: true,
     });
     if (error || !data.user) {
-      throw new Error(`could not create ${credentials.email}: ${error?.message ?? 'no user returned'}`);
+      throw new Error(
+        `could not create ${credentials.email}: ${error?.message ?? 'no user returned'}`,
+      );
     }
     return { ...credentials, id: data.user.id };
   };
 
   return {
-    owner: await createAccount({ email: `${prefix}-owner@example.test`, password: 'correct-horse-A1' }),
+    owner: await createAccount({
+      email: `${prefix}-owner@example.test`,
+      password: 'correct-horse-A1',
+    }),
     stranger: await createAccount({
       email: `${prefix}-stranger@example.test`,
       password: 'correct-horse-B2',
@@ -102,14 +113,19 @@ export const seedAccounts = async (stack: LocalStack): Promise<SeededAccounts> =
 
   const admin = adminClient(stack);
 
-  const createAccount = async (credentials: { email: string; password: string }): Promise<Account> => {
+  const createAccount = async (credentials: {
+    email: string;
+    password: string;
+  }): Promise<Account> => {
     const { data, error } = await admin.auth.admin.createUser({
       email: credentials.email,
       password: credentials.password,
       email_confirm: true,
     });
     if (error || !data.user) {
-      throw new Error(`could not create ${credentials.email}: ${error?.message ?? 'no user returned'}`);
+      throw new Error(
+        `could not create ${credentials.email}: ${error?.message ?? 'no user returned'}`,
+      );
     }
     return { ...credentials, id: data.user.id };
   };

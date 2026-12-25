@@ -1,7 +1,12 @@
 import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { startLocalStack, type LocalStack } from '../support/local-stack';
-import { createAccounts, removeAccounts, type Account, type SeededAccounts } from '../support/accounts';
+import {
+  createAccounts,
+  removeAccounts,
+  type Account,
+  type SeededAccounts,
+} from '../support/accounts';
 
 /**
  * Public oracle for value 9: the History grid.
@@ -510,7 +515,7 @@ const scrollGrid = async (
     scroller.scrollTop = to === 'end' ? scroller.scrollHeight : to;
     return { from, to: scroller.scrollTop };
   }, target);
-  if (moved === null) throw new Error("the grid exposes no scrolling container");
+  if (moved === null) throw new Error('the grid exposes no scrolling container');
   // One frame, so positions are read after the scroll settles.
   await page.waitForTimeout(100);
   return moved;
@@ -529,12 +534,19 @@ const scrollGridToTopOf = async (page: Page, what: Locator): Promise<void> => {
       }
     }
     if (scroller === null) return 0;
-    return scroller.scrollTop + node.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    return (
+      scroller.scrollTop + node.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+    );
   });
   await scrollGrid(page, offset);
 };
 
-type Rect = { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
+type Rect = {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+};
 
 const rectOf = async (locator: Locator, what: string): Promise<Rect> => {
   const box = await locator.boundingBox();
@@ -584,8 +596,7 @@ const grid = (page: Page): Locator => page.getByRole('region', { name: /history/
 const signInForm = (page: Page): Locator => page.getByRole('button', { name: /sign in/i });
 
 /** How many entries the browser holds, which is how 'replaced rather than pushed' is read. */
-const historyLength = (page: Page): Promise<number> =>
-  page.evaluate(() => window.history.length);
+const historyLength = (page: Page): Promise<number> => page.evaluate(() => window.history.length);
 
 /** The hash route a screen publishes, '#history' or '#meal/<id>', without the origin. */
 const hashOf = (page: Page): string => new URL(page.url()).hash;
@@ -720,7 +731,10 @@ const cellsOf = async (row: Locator): Promise<Locator> => {
 const cellAt = async (row: Locator, column: number): Promise<Locator> => {
   const cells = await cellsOf(row);
   const count = await cells.count();
-  expect(count, 'a row carries the four columns, optionally after a day label').toBeGreaterThanOrEqual(4);
+  expect(
+    count,
+    'a row carries the four columns, optionally after a day label',
+  ).toBeGreaterThanOrEqual(4);
   return cells.nth(count - 4 + column);
 };
 
@@ -916,9 +930,17 @@ const assertCell = async (
   if (expected === null || expected === AWAITING) {
     // Nothing behind it: an empty outline carrying no band and no digits, because a missing
     // measurement is never drawn as a change of zero.
-    await expect(located.locator('[data-level-band]'), `${where} carries no level band`).toHaveCount(0);
-    await expect(located.locator('[data-change-band]'), `${where} carries no change band`).toHaveCount(0);
-    expect(text, `${where} shows no number -- a missing measurement is not a zero`).not.toMatch(/\d/);
+    await expect(
+      located.locator('[data-level-band]'),
+      `${where} carries no level band`,
+    ).toHaveCount(0);
+    await expect(
+      located.locator('[data-change-band]'),
+      `${where} carries no change band`,
+    ).toHaveCount(0);
+    expect(text, `${where} shows no number -- a missing measurement is not a zero`).not.toMatch(
+      /\d/,
+    );
     // It IS tappable: backfilling is the reason History exists for somebody who has been
     // keeping this log on paper, and an untappable empty cell would make the one screen that
     // shows a missing day the one screen that cannot fill it. What it opens is asserted in
@@ -1140,9 +1162,7 @@ test('Change shows the signed change and Both shows the two readings, each colou
     const headerWords = (await grid(phone).getByRole('columnheader').allTextContents()).map(
       (text) => text.trim(),
     );
-    expect(headerWords, `the ${view} view names its night column`).toContain(
-      'Night',
-    );
+    expect(headerWords, `the ${view} view names its night column`).toContain('Night');
 
     await expect(phone.getByText(CHANGE_CAPTION)).toBeVisible();
     await expect(phone.getByText(LEVEL_CAPTION)).toHaveCount(0);
@@ -1290,9 +1310,7 @@ test('an empty cell is where a day kept on paper gets filled in', async ({ brows
   // offer is pressed. Reaching straight for the type would wait on a control a correct
   // product has not drawn yet. Had this been a food the account already owned it would be
   // chosen from the offers instead, which brings its type and asks for none.
-  await phone
-    .getByRole('button', { name: createFoodLabel(BACKFILL_FOOD), exact: true })
-    .click();
+  await phone.getByRole('button', { name: createFoodLabel(BACKFILL_FOOD), exact: true }).click();
   await phone.getByRole('radio', { name: /carb/i }).first().check();
   await phone.getByRole('button', { name: /^save$/i }).click();
   // The food is handed back to the meal before the meal itself is saved, so the second Save
@@ -1324,7 +1342,7 @@ test('an empty cell is where a day kept on paper gets filled in', async ({ brows
   const todayDinner = await cellAt(await rowFor(phone, 0), 2);
   expect(
     await textOf(todayDinner),
-    "a backfilled meal is not also recorded against today",
+    'a backfilled meal is not also recorded against today',
   ).not.toMatch(/\d/);
 
   // An empty night cell opens the night screen for ITS OWN night, ready to be filled in.
@@ -1332,9 +1350,10 @@ test('an empty cell is where a day kept on paper gets filled in', async ({ brows
   await (await controlIn(emptyNight)).click();
   const bedtime = phone.getByLabel('Bedtime glucose', { exact: true });
   await expect(bedtime, 'an empty night cell opens the night screen').toBeVisible();
-  await expect(bedtime, 'with nothing in it, because nothing was recorded for that night').toHaveValue(
-    '',
-  );
+  await expect(
+    bedtime,
+    'with nothing in it, because nothing was recorded for that night',
+  ).toHaveValue('');
 
   expect(await scrollsHorizontally(phone), 'filling in a cell never widens the page').toBe(false);
 });
@@ -1356,14 +1375,22 @@ test('leaving a form opened from a cell returns to the grid, not to Today', asyn
   await expect(phone.getByLabel('Glucose before', { exact: true })).toBeVisible();
 
   await phone.getByRole('button', { name: /^cancel$/i }).click();
-  await expect(detail, 'cancelling an edit opened from the detail returns to the detail').toBeVisible();
   await expect(
-    phone.getByRole('navigation', { name: /sections/i }).getByRole('button', { name: /^history$/i }),
+    detail,
+    'cancelling an edit opened from the detail returns to the detail',
+  ).toBeVisible();
+  await expect(
+    phone
+      .getByRole('navigation', { name: /sections/i })
+      .getByRole('button', { name: /^history$/i }),
     'the detail opened from History still says it is in History',
   ).toHaveAttribute('aria-current', 'page');
 
   await phone.getByRole('button', { name: /^back to history$/i }).click();
-  await expect(grid(phone), 'the way back from a detail opened from a cell returns to History').toBeVisible();
+  await expect(
+    grid(phone),
+    'the way back from a detail opened from a cell returns to History',
+  ).toBeVisible();
   await expect(
     phone.getByRole('heading', { name: /^today$/i }),
     'and not to Today, which is not where the person was',
@@ -1563,7 +1590,10 @@ test('the column headers stay pinned while the rows scroll underneath them', asy
   // The caption sits directly beneath the grid, above the navigation, and does not scroll
   // away with the rows: it says what the colour means, which is useless once it is gone.
   const caption = phone.getByText(LEVEL_CAPTION);
-  await expect(caption, 'the caption is still on screen with the grid scrolled to its end').toBeVisible();
+  await expect(
+    caption,
+    'the caption is still on screen with the grid scrolled to its end',
+  ).toBeVisible();
   const captionBox = await rectOf(caption, 'the caption');
   const navBox = await rectOf(navigation(phone), 'the bottom navigation');
   expect(
@@ -1711,8 +1741,9 @@ test("another account's grid holds none of the owner's readings", async ({ brows
     await expect(grid(phone).locator('[data-level-band]')).toHaveCount(0);
     await expect(grid(phone).locator('[data-change-band]')).toHaveCount(0);
     expect(
-      [...(await bandsInLegend(phone, view === 'before' ? 'data-level-band' : 'data-change-band'))]
-        .sort(),
+      [
+        ...(await bandsInLegend(phone, view === 'before' ? 'data-level-band' : 'data-change-band')),
+      ].sort(),
       `${view}: the legend still names its four bands`,
     ).toEqual([...(view === 'before' ? LEVEL_BANDS : CHANGE_BANDS)].sort());
     if (view === 'before') {
@@ -1839,7 +1870,9 @@ test("a meal's own URL reloads to that meal, because the screen's identity is in
   expect(phone.url(), 'and the URL is unchanged by the reload').toBe(mealUrl);
 });
 
-test('the first screen replaces its entry, so Back from it leaves the site', async ({ browser }) => {
+test('the first screen replaces its entry, so Back from it leaves the site', async ({
+  browser,
+}) => {
   const context = await browser.newContext({ viewport: PHONE_VIEWPORT });
   const phone = await context.newPage();
   await phone.goto(stack.siteUrl);
@@ -1861,10 +1894,9 @@ test('the first screen replaces its entry, so Back from it leaves the site', asy
   await navigate(phone, /^history$/i);
   await expect(grid(phone), 'the second screen opens').toBeVisible();
   await expectRoute(phone, /^#history/, 'the History route');
-  expect(
-    await historyLength(phone),
-    'opening a screen PUSHES exactly one entry',
-  ).toBe(onFirstScreen + 1);
+  expect(await historyLength(phone), 'opening a screen PUSHES exactly one entry').toBe(
+    onFirstScreen + 1,
+  );
 
   // Back from the second screen returns to the first, inside the app.
   await phone.goBack();
@@ -1872,10 +1904,9 @@ test('the first screen replaces its entry, so Back from it leaves the site', asy
     phone.getByRole('heading', { name: /^today$/i }),
     'Back from the second screen returns to the first',
   ).toBeVisible();
-  expect(
-    await historyLength(phone),
-    'going back does not change how many entries there are',
-  ).toBe(onFirstScreen + 1);
+  expect(await historyLength(phone), 'going back does not change how many entries there are').toBe(
+    onFirstScreen + 1,
+  );
 
   // And Back from the FIRST screen leaves the site, which is the claim: the first render
   // replaced its entry rather than pushing one, so there is nothing of this app behind it.

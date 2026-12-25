@@ -81,10 +81,7 @@ const answers = async (url: string, apiKey: string): Promise<boolean> => {
 };
 
 const awaitLocalStackReady = async (status: SupabaseStatus): Promise<void> => {
-  const endpoints = [
-    `${status.API_URL}/auth/v1/health`,
-    `${status.API_URL}/rest/v1/`,
-  ] as const;
+  const endpoints = [`${status.API_URL}/auth/v1/health`, `${status.API_URL}/rest/v1/`] as const;
   const deadline = Date.now() + READINESS_DEADLINE_MS;
 
   for (const endpoint of endpoints) {
@@ -121,7 +118,10 @@ const serveStatic = async (root: string): Promise<{ origin: string; server: Serv
   }
   const server = createServer((request, response) => {
     const requested = new URL(request.url ?? '/', 'http://localhost');
-    const relative = normalize(decodeURIComponent(requested.pathname)).replace(/^([/\\]|\.\.)+/, '');
+    const relative = normalize(decodeURIComponent(requested.pathname)).replace(
+      /^([/\\]|\.\.)+/,
+      '',
+    );
     const candidate = join(root, relative);
     const file =
       candidate.startsWith(root) && existsSync(candidate) && statSync(candidate).isFile()
