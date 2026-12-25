@@ -26,8 +26,7 @@ const toAccount = (user: User): Account => ({ id: user.id, email: user.email ?? 
 const isUnreachable = (error: {
   status?: number | undefined;
   name?: string | undefined;
-}): boolean =>
-  error.status === undefined || error.name === 'AuthRetryableFetchError';
+}): boolean => error.status === undefined || error.name === 'AuthRetryableFetchError';
 
 export const supabaseIdentity = (client: SupabaseClient): Identity => ({
   currentAccount: async () => {

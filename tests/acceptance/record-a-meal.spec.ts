@@ -1,6 +1,11 @@
 import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { startLocalStack, type LocalStack } from '../support/local-stack';
-import { createAccounts, removeAccounts, type Account, type SeededAccounts } from '../support/accounts';
+import {
+  createAccounts,
+  removeAccounts,
+  type Account,
+  type SeededAccounts,
+} from '../support/accounts';
 
 /**
  * Public oracle for value 3: recording a meal.
@@ -280,7 +285,9 @@ test('a meal is recorded from an empty slot, shows on Today, and reopens to take
   };
   const beforeBox = await boxOf('Glucose before');
   const afterBox = await boxOf('Glucose after');
-  expect(Math.abs(afterBox.y - beforeBox.y), 'the two readings share one row').toBeLessThanOrEqual(4);
+  expect(Math.abs(afterBox.y - beforeBox.y), 'the two readings share one row').toBeLessThanOrEqual(
+    4,
+  );
   expect(afterBox.x, 'Glucose after is to the right of Glucose before').toBeGreaterThanOrEqual(
     beforeBox.x + beforeBox.width,
   );
@@ -304,7 +311,13 @@ test('a meal is recorded from an empty slot, shows on Today, and reopens to take
   // second meal on the date.
   const edited = await card(phone, 'Dinner');
   const editedText = await textOf(edited);
-  for (const fragment of ['19:10', 'Chicken rice 250 g · Cucumber salad 80 g', '6 u', '150', '182']) {
+  for (const fragment of [
+    '19:10',
+    'Chicken rice 250 g · Cucumber salad 80 g',
+    '6 u',
+    '150',
+    '182',
+  ]) {
     expect(editedText, `the edited Dinner card must read ${fragment}`).toContain(fragment);
   }
 
@@ -339,7 +352,9 @@ test('a meal is recorded from an empty slot, shows on Today, and reopens to take
   // And the store agrees, not just the screen: a reload re-reads the date and finds
   // exactly one dinner and the food-less breakfast.
   await phone.reload();
-  expect(await textOf(await card(phone, 'Dinner'))).toContain('Chicken rice 250 g · Cucumber salad 80 g');
+  expect(await textOf(await card(phone, 'Dinner'))).toContain(
+    'Chicken rice 250 g · Cucumber salad 80 g',
+  );
   expect(await textOf(await card(phone, 'Breakfast'))).toContain('98');
 
   expect(await scrollsHorizontally(phone)).toBe(false);

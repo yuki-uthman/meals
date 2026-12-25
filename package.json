@@ -6,6 +6,12 @@
     "dev": "vite",
     "build": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && vite build",
     "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "lint": "biome ci --error-on-warnings .",
+    "format": "biome format --write .",
+    "check:layers": "depcruise src --config .dependency-cruiser.cjs",
+    "check:unused": "knip",
+    "check": "npm run typecheck && npm run lint && npm run check:layers && npm run check:unused && npm run test:unit",
     "test:unit": "vitest run",
     "test:acceptance": "playwright test",
     "db:start": "supabase start",
@@ -16,11 +22,14 @@
     "@supabase/supabase-js": "^2.58.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
     "@playwright/test": "^1.56.0",
+    "@types/node": "^24.3.0",
+    "dependency-cruiser": "^18.9.1",
+    "knip": "^6.58.0",
     "supabase": "^2.57.0",
     "typescript": "^5.9.2",
     "vite": "^7.1.0",
-    "vitest": "^3.2.0",
-    "@types/node": "^24.3.0"
+    "vitest": "^3.2.0"
   }
 }

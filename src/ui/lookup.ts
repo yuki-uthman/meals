@@ -64,15 +64,14 @@ export const LOOKUP_START_LABEL = 'Starting reading';
 /** Which way of looking back the person is on. */
 export type LookupTab = 'food' | 'change' | 'start';
 
-/** The three tabs the canvas draws, and which of them are built. */
+/** The three tabs the canvas draws. */
 const TABS: readonly {
   readonly tab: LookupTab;
   readonly label: string;
-  readonly ready: boolean;
 }[] = [
-  { tab: 'food', label: 'By food', ready: true },
-  { tab: 'change', label: 'By change', ready: true },
-  { tab: 'start', label: 'By start', ready: true },
+  { tab: 'food', label: 'By food' },
+  { tab: 'change', label: 'By change' },
+  { tab: 'start', label: 'By start' },
 ];
 
 /**
@@ -137,22 +136,14 @@ const tabStrip = (current: LookupTab, handlers: LookupHandlers): HTMLElement => 
   strip.setAttribute('aria-label', 'How to look back');
 
   for (const tab of TABS) {
-    const on = tab.ready && tab.tab === current;
+    const on = tab.tab === current;
     const control = document.createElement('button');
     control.className = on ? 'lookup__tab lookup__tab--on' : 'lookup__tab';
     control.type = 'button';
     control.setAttribute('role', 'tab');
     control.textContent = tab.label;
     control.setAttribute('aria-selected', String(on));
-    if (tab.ready) {
-      control.addEventListener('click', () => handlers.onTab(tab.tab));
-    }
-    if (!tab.ready) {
-      // Present, and refused. A tab that is not built yet says so rather than
-      // being tapped and doing nothing.
-      control.setAttribute('aria-disabled', 'true');
-      control.disabled = true;
-    }
+    control.addEventListener('click', () => handlers.onTab(tab.tab));
     strip.append(control);
   }
 
@@ -467,10 +458,7 @@ const byStartSection = (
   return section;
 };
 
-export const lookupScreen = (
-  view: LookupScreenView,
-  handlers: LookupHandlers,
-): HTMLElement => {
+export const lookupScreen = (view: LookupScreenView, handlers: LookupHandlers): HTMLElement => {
   const screen = element('div', 'lookup-screen');
   screen.append(tabStrip(view.tab, handlers));
 

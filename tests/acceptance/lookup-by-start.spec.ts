@@ -1,7 +1,12 @@
 import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { startLocalStack, type LocalStack } from '../support/local-stack';
-import { createAccounts, removeAccounts, type Account, type SeededAccounts } from '../support/accounts';
+import {
+  createAccounts,
+  removeAccounts,
+  type Account,
+  type SeededAccounts,
+} from '../support/accounts';
 
 /**
  * Public oracle for value 12: lookup by start.
@@ -108,19 +113,73 @@ type SeedMeal = {
  */
 const seedMeals: readonly SeedMeal[] = [
   // 145: exactly the target. Change +35, rose.
-  { daysAgo: 1, slot: 'dinner', hour: 19, minute: 10, before: 145, after: 180, units: 6, riceAmount: 210 },
+  {
+    daysAgo: 1,
+    slot: 'dinner',
+    hour: 19,
+    minute: 10,
+    before: 145,
+    after: 180,
+    units: 6,
+    riceAmount: 210,
+  },
   // 148: 3 off, and the NEWER of the two meals tied at 3 off.
-  { daysAgo: 2, slot: 'lunch', hour: 12, minute: 55, before: 148, after: 172, units: 7, riceAmount: 215 },
+  {
+    daysAgo: 2,
+    slot: 'lunch',
+    hour: 12,
+    minute: 55,
+    before: 148,
+    after: 172,
+    units: 7,
+    riceAmount: 215,
+  },
   // 142: 3 off, and the older of the tie, so it must come second of the two.
-  { daysAgo: 3, slot: 'dinner', hour: 19, minute: 30, before: 142, after: 175, units: 2, riceAmount: 225 },
+  {
+    daysAgo: 3,
+    slot: 'dinner',
+    hour: 19,
+    minute: 30,
+    before: 142,
+    after: 175,
+    units: 2,
+    riceAmount: 225,
+  },
   // 146: 1 off, and NO after reading -- matched and listed, with no change and no band.
   { daysAgo: 4, slot: 'breakfast', hour: 7, minute: 40, before: 146, units: 8, riceAmount: 230 },
   // 138: 7 off, inside ±10 and outside ±5.
-  { daysAgo: 5, slot: 'lunch', hour: 12, minute: 20, before: 138, after: 165, units: 5, riceAmount: 235 },
+  {
+    daysAgo: 5,
+    slot: 'lunch',
+    hour: 12,
+    minute: 20,
+    before: 138,
+    after: 165,
+    units: 5,
+    riceAmount: 235,
+  },
   // 160: 15 off, inside ±20 and outside ±10.
-  { daysAgo: 6, slot: 'dinner', hour: 18, minute: 45, before: 160, after: 190, units: 9, riceAmount: 245 },
+  {
+    daysAgo: 6,
+    slot: 'dinner',
+    hour: 18,
+    minute: 45,
+    before: 160,
+    after: 190,
+    units: 9,
+    riceAmount: 245,
+  },
   // 200: 55 off, outside every window.
-  { daysAgo: 7, slot: 'lunch', hour: 13, minute: 15, before: 200, after: 240, units: 4, riceAmount: 255 },
+  {
+    daysAgo: 7,
+    slot: 'lunch',
+    hour: 13,
+    minute: 15,
+    before: 200,
+    after: 240,
+    units: 4,
+    riceAmount: 255,
+  },
 ];
 
 const mealAt = (daysAgo: number): SeedMeal => {
@@ -358,7 +417,10 @@ const openByStart = async (browser: Browser, account: Account): Promise<Page> =>
   const byStart = tab(page, /^by start$/i);
   await expect(byStart, 'the By start tab is on screen').toBeVisible();
   await byStart.click();
-  await expect(byStart, 'the By start tab is selectable now').toHaveAttribute('aria-selected', 'true');
+  await expect(byStart, 'the By start tab is selectable now').toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
   await expect(targetField(page), 'By start carries the starting reading field').toBeVisible();
   return page;
 };
@@ -495,10 +557,9 @@ test('a starting reading and a window list the meals that began nearest, nearest
 
   // The window defaults to plus or minus 10, before any chip is touched. The three bounds are this
   // value's own, and the ±2 of value 11 is not among them.
-  expect(
-    await chosen(await windowChip(phone, 10)),
-    'the window defaults to plus or minus 10',
-  ).toBe('true');
+  expect(await chosen(await windowChip(phone, 10)), 'the window defaults to plus or minus 10').toBe(
+    'true',
+  );
   for (const bound of [5, 10, 20] as const) {
     await expect(
       await windowChip(phone, bound),

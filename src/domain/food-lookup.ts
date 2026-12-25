@@ -121,7 +121,10 @@ export const matchingMeals = (
   history: readonly MealInstance[],
   query: string,
 ): readonly MealInstance[] =>
-  history.filter((meal) => mealMatches(meal, query)).slice().sort(newestFirst);
+  history
+    .filter((meal) => mealMatches(meal, query))
+    .slice()
+    .sort(newestFirst);
 
 /**
  * One result as the screen reads it: 'Thu 10 Sep · Dinner', '6 u', the foods with
@@ -263,11 +266,7 @@ const amountFigure = (portions: readonly MatchedPortion[]): LookupFigure => {
   return {
     name: 'Typical amount',
     value:
-      middle === null
-        ? null
-        : unit === null
-          ? numberText(middle)
-          : `${numberText(middle)} ${unit}`,
+      middle === null ? null : unit === null ? numberText(middle) : `${numberText(middle)} ${unit}`,
     meals: mealsBehind(inUnit.map((portion) => portion.mealId)),
     ...(mixed && unit !== null ? { note: `measured in ${unit}` } : {}),
   };
@@ -297,9 +296,7 @@ const doseFigure = (meals: readonly MealInstance[]): LookupFigure => {
  * that visible beside a longer list of results.
  */
 const changeFigure = (meals: readonly MealInstance[]): LookupFigure => {
-  const changes = meals
-    .map(changeOf)
-    .filter((change): change is number => change !== null);
+  const changes = meals.map(changeOf).filter((change): change is number => change !== null);
   const average = meanOf(changes);
   return {
     name: 'Average change',
@@ -348,9 +345,7 @@ export const lookupView = (
 ): LookupView => {
   if (normalise(query) === '') return { kind: 'inviting', message: LOOKUP_INVITATION };
 
-  const meals = matchingMeals(history, query).filter(
-    (meal) => slot === null || meal.slot === slot,
-  );
+  const meals = matchingMeals(history, query).filter((meal) => slot === null || meal.slot === slot);
   if (meals.length === 0) return { kind: 'none', message: NO_LOOKUP_MATCHES };
 
   const portions = matchedPortions(meals, query);

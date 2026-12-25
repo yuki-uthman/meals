@@ -1,7 +1,12 @@
 import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { startLocalStack, type LocalStack } from '../support/local-stack';
-import { createAccounts, removeAccounts, type Account, type SeededAccounts } from '../support/accounts';
+import {
+  createAccounts,
+  removeAccounts,
+  type Account,
+  type SeededAccounts,
+} from '../support/accounts';
 
 /**
  * Public oracle for value 7: logging the same foods again.
@@ -60,7 +65,11 @@ const daysBefore = (day: Date, count: number): Date =>
  * The source dinner, seeded through the service role outside the browser: the foods this
  * value copies, and the dose, readings, context and note it must NOT copy.
  */
-const seedSourceDinner = async (admin: SupabaseClient, owner: Account, day: Date): Promise<void> => {
+const seedSourceDinner = async (
+  admin: SupabaseClient,
+  owner: Account,
+  day: Date,
+): Promise<void> => {
   const inserted = await admin
     .from('meals')
     .insert({
@@ -214,10 +223,10 @@ test('a meal is logged again with only its foods copied, as a separate record th
   for (const fragment of ['Chicken rice', 'Cucumber salad']) {
     expect(formText, `${fragment} is copied`).toContain(fragment);
   }
-  expect(formText.toLowerCase(), "the copied food keeps its type").toContain('mixed dish');
-  expect(formText.toLowerCase(), "the copied food keeps its type").toContain('vegetable');
-  expect(formText, "the copied food keeps its amount and unit").toContain('250 g');
-  expect(formText, "the copied food keeps its amount and unit").toContain('80 g');
+  expect(formText.toLowerCase(), 'the copied food keeps its type').toContain('mixed dish');
+  expect(formText.toLowerCase(), 'the copied food keeps its type').toContain('vegetable');
+  expect(formText, 'the copied food keeps its amount and unit').toContain('250 g');
+  expect(formText, 'the copied food keeps its amount and unit').toContain('80 g');
 
   // The slot comes across, because repeating a dinner almost always means another
   // dinner and value 8 depends on the slot being a deliberate choice.
@@ -280,9 +289,10 @@ test('a meal is logged again with only its foods copied, as a separate record th
   }
   await expect(source.locator('[data-change-band]')).toHaveAttribute('data-change-band', 'rose');
   // Saving created a second record; it did not move the first onto today.
-  await expect(cards(phone).filter({ hasText: 'Dinner' }), 'the source is still one meal').toHaveCount(
-    1,
-  );
+  await expect(
+    cards(phone).filter({ hasText: 'Dinner' }),
+    'the source is still one meal',
+  ).toHaveCount(1);
 
   // Its note and its context are its own and survive the repeat. The note reads on the
   // detail; the context is only readable on the form that recorded it, so it is read
@@ -321,7 +331,7 @@ test('a meal is logged again with only its foods copied, as a separate record th
   expect(await scrollsHorizontally(phone)).toBe(false);
 });
 
-test("logging again over a dinner already begun today replaces it, keeping only its before reading", async ({
+test('logging again over a dinner already begun today replaces it, keeping only its before reading', async ({
   browser,
 }) => {
   const admin = createClient(stack.supabaseUrl, stack.serviceRoleKey, {

@@ -429,13 +429,13 @@ export const mealForm = (state: MealFormState, handlers: MealFormHandlers): HTML
   paintPanel();
 
   /** Records the change the same way the form always has, then repaints the panel. */
-  const andRepaint = <T>(change: (value: T) => Partial<MealDraft>, report: (value: T) => void) => (
-    value: T,
-  ): void => {
-    live = { ...live, ...change(value) };
-    report(value);
-    paintPanel();
-  };
+  const andRepaint =
+    <T>(change: (value: T) => Partial<MealDraft>, report: (value: T) => void) =>
+    (value: T): void => {
+      live = { ...live, ...change(value) };
+      report(value);
+      paintPanel();
+    };
 
   const onSlot = andRepaint<MealSlot>((slot) => ({ slot }), handlers.onSlot);
   const onGlucoseBefore = andRepaint<string>(

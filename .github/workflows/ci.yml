@@ -1,0 +1,91 @@
+name: CI
+
+# The quick checks -- typecheck, lint and format, the layer rules, unused code
+# and the unit tests -- run on every push. The acceptance suite runs on every
+# pull request, and before every publish: pages.yml calls this workflow and
+# publishes only when all of it passes.
+
+on:
+  push:
+    # A push to main is checked by pages.yml, which calls this workflow. Listing
+    # main here as well would run every check twice for one commit.
+    branches-ignore: [main]
+  pull_request:
+  workflow_call:
+    inputs:
+      acceptance:
+        description: Run the acceptance suite as well as the quick checks.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# A newer commit on the same branch or pull request supersedes an in-flight run.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Typecheck, lint and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck both projects
+        run: npm run typecheck
+
+      - name: Lint and format
+        run: npm run lint
+
+      - name: Layer rules
+        run: npm run check:layers
+
+      - name: Unused files, exports and dependencies
+        run: npm run check:unused
+
+      - name: Unit tests
+        run: npm run test:unit
+
+  acceptance:
+    name: Acceptance suite
+    # A pull request, or a caller that asks for it. The publish asks for it.
+    if: github.event_name == 'pull_request' || inputs.acceptance
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install the browser the suite drives
+        run: npx playwright install --with-deps chromium
+
+      # The suite brings up the Supabase local stack in Docker, applies the
+      # migrations, builds the bundle against that stack and serves dist/ itself.
+      - name: Acceptance suite against the built bundle and real Postgres
+        run: npm run test:acceptance
+
+      - name: Keep what a failed run left behind
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: acceptance-test-results
+          path: test-results
+          if-no-files-found: ignore
+          retention-days: 7

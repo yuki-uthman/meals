@@ -18,12 +18,7 @@ import {
   type MealSlot,
   type NightInsulin,
 } from './entry';
-import {
-  foodDraftFrom,
-  recordedFoods,
-  type FoodDraft,
-  type FoodRecording,
-} from './meal-draft';
+import { foodDraftFrom, recordedFoods, type FoodDraft, type FoodRecording } from './meal-draft';
 
 /**
  * The night being filled in. Like a meal draft it holds what the person typed, as
@@ -238,14 +233,10 @@ const byTimeAscending = (a: MorningMeal, b: MorningMeal): number =>
  * morning reading, however much it is the only one that day: a morning nobody
  * measured before breakfast stays unmeasured until that reading is filled in.
  */
-export const morningReading = (
-  mornings: readonly MorningMeal[],
-  date: IsoDate,
-): number | null => {
+export const morningReading = (mornings: readonly MorningMeal[], date: IsoDate): number | null => {
   const onDate = mornings
     .filter(
-      (meal) =>
-        meal.eatenOn === date && meal.slot === 'breakfast' && meal.glucoseBefore !== null,
+      (meal) => meal.eatenOn === date && meal.slot === 'breakfast' && meal.glucoseBefore !== null,
     )
     .sort(byTimeAscending);
   return onDate.length === 0 ? null : (onDate[0] as MorningMeal).glucoseBefore;
@@ -267,8 +258,6 @@ export const nightRows = (window: NightWindow): readonly NightRow[] =>
       date: shortNightDate(night.nightOn),
       dose: doseText(night.units) ?? '',
       morning:
-        morning === null
-          ? null
-          : { text: String(Math.round(morning)), band: levelBand(morning) },
+        morning === null ? null : { text: String(Math.round(morning)), band: levelBand(morning) },
     };
   });

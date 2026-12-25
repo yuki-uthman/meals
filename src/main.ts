@@ -64,16 +64,13 @@ import {
 } from './domain/night';
 import type { Account, Credentials } from './ports/identity';
 import { dayLogSection, type DayLogState } from './ui/day-log';
-import {
-  EDIT_FOOD_FORM_TITLE,
-  FOOD_FORM_TITLE,
-  foodForm,
-  type NameState,
-} from './ui/food-form';
+import { EDIT_FOOD_FORM_TITLE, FOOD_FORM_TITLE, foodForm, type NameState } from './ui/food-form';
 import {
   BACK_TO_HISTORY_LABEL,
   BACK_TO_LOOKUP_LABEL,
-  mealDetailScreen, mealMissingScreen } from './ui/meal-detail';
+  mealDetailScreen,
+  mealMissingScreen,
+} from './ui/meal-detail';
 import { mealForm, mealFormTitle } from './ui/meal-form';
 import { nightForm, NIGHT_FORM_TITLE, type NightHistory } from './ui/night-form';
 import { historyScreen, HISTORY_SCROLLER_CLASS, type HistoryState } from './ui/history';
@@ -211,7 +208,7 @@ const start = (): void => {
    * back to; a form opened on Today has none, because the way out of one is
    * Cancel or Save.
    */
-  let formSection: ShellTab | undefined = undefined;
+  let formSection: ShellTab | undefined;
   /**
    * The meal being looked at, and every instance of its foods. Both are held
    * here rather than in the screen, for the same reason a draft is: the screen
@@ -231,7 +228,7 @@ const start = (): void => {
    * that section's navigation and names it on the way back, and an edit made from
    * the detail returns to it on saving.
    */
-  let detailSection: ShellTab | undefined = undefined;
+  let detailSection: ShellTab | undefined;
   let mealDraft: MealDraft | null = null;
   let foodDraft: FoodDraft | null = null;
   /**
@@ -576,8 +573,7 @@ const start = (): void => {
    * restore nothing and returning from a cell would land at the top of ninety rows
    * again -- the very thing the restoration exists to prevent.
    */
-  const scroller = (): Element | null =>
-    document.querySelector(`.${HISTORY_SCROLLER_CLASS}`);
+  const scroller = (): Element | null => document.querySelector(`.${HISTORY_SCROLLER_CLASS}`);
 
   /** Remembered as the grid is left, so returning can put it back where it was. */
   const rememberHistoryScroll = (): void => {
@@ -1188,9 +1184,7 @@ const start = (): void => {
     if (opening !== date) return;
 
     nightDraft =
-      recordedNight === undefined
-        ? newNightDraft(opening)
-        : nightDraftFrom(recordedNight, opening);
+      recordedNight === undefined ? newNightDraft(opening) : nightDraftFrom(recordedNight, opening);
     nightHistory =
       outcome.kind === 'loaded'
         ? { kind: 'loaded', rows: nightRows(outcome.window) }

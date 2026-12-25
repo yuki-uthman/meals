@@ -171,7 +171,15 @@ test.afterAll(async () => {
 
 // --- Driving the bundle -----------------------------------------------------
 
-const LONG_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const LONG_WEEKDAYS = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
 const LONG_MONTHS = [
   'January',
   'February',
@@ -193,7 +201,9 @@ const spokenDay = (daysAgo: number): string => {
   return `${LONG_WEEKDAYS[day.getDay()]} ${day.getDate()} ${LONG_MONTHS[day.getMonth()]}`;
 };
 
-const DAY_ROW_NAME = new RegExp(`^(${LONG_WEEKDAYS.join('|')}) \\d{1,2} (${LONG_MONTHS.join('|')})$`);
+const DAY_ROW_NAME = new RegExp(
+  `^(${LONG_WEEKDAYS.join('|')}) \\d{1,2} (${LONG_MONTHS.join('|')})$`,
+);
 
 const grid = (page: Page): Locator => page.getByRole('region', { name: /history/i });
 
@@ -207,7 +217,11 @@ const openHistory = async (page: Page): Promise<void> => {
   const nav = page.getByRole('navigation');
   const entry = nav.getByRole('link', { name: /^history$/i });
   if ((await entry.count()) > 0) await entry.first().click();
-  else await nav.getByRole('button', { name: /^history$/i }).first().click();
+  else
+    await nav
+      .getByRole('button', { name: /^history$/i })
+      .first()
+      .click();
   await expect(grid(page), 'History is reached from the bottom navigation').toBeVisible();
 };
 
@@ -240,7 +254,9 @@ const rowHeaderNames = (page: Page): Promise<string[]> =>
     );
 
 /** Where a control sits on the screen, so 'nothing moved' is a comparison of numbers. */
-const boxOf = async (locator: Locator): Promise<{ x: number; y: number; width: number; height: number }> => {
+const boxOf = async (
+  locator: Locator,
+): Promise<{ x: number; y: number; width: number; height: number }> => {
   const box = await locator.boundingBox();
   if (box === null) throw new Error('the control is not on screen');
   return box;
@@ -335,7 +351,12 @@ test('typing offers the foods the record holds, and choosing one searches for it
   await field.click();
   await field.pressSequentially('ri');
   // 'ri' is in all four, porridge included; most recently eaten first.
-  await expect(suggestions(page)).toHaveText(['Chicken rice', 'Fried rice', 'Porridge', 'Rice ball']);
+  await expect(suggestions(page)).toHaveText([
+    'Chicken rice',
+    'Fried rice',
+    'Porridge',
+    'Rice ball',
+  ]);
   expect(await boxOf(cellsOf(page, 1).nth(LUNCH)), 'the list floats over the grid').toEqual(
     lunchBefore,
   );

@@ -71,7 +71,18 @@ npm run dev                  # local dev server
 npx supabase start           # local Postgres in Docker, needs Docker running
 npm run test:acceptance      # the full acceptance suite in a real browser
 npm run build                # typecheck both projects, then build dist/
+
+npm run check                # everything below, in order; no Docker needed
+npm run typecheck            # both TypeScript projects
+npm run lint                 # Biome: lint and format, read-only
+npm run format               # Biome: rewrite files to the format
+npm run check:layers         # dependency-cruiser: domain, ports, ui and adapter rules
+npm run check:unused         # knip: unused files, exports and dependencies
+npm run test:unit            # Vitest: the domain rules, in about a second
 ```
+
+CI runs `npm run check` on every push and the acceptance suite on every pull request.
+A push to `main` is published only after both have passed.
 
 The acceptance suite drives the **built** bundle against the local Supabase stack, so
 what it judges is what Pages serves. It brings the stack up and applies the migrations

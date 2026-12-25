@@ -54,10 +54,8 @@ const foodKey = (food: FoodPortion): string =>
 export const mealIdentityKey = (foods: readonly FoodPortion[]): string =>
   foods.map(foodKey).sort().join('\u0002');
 
-export const sameFoods = (
-  left: readonly FoodPortion[],
-  right: readonly FoodPortion[],
-): boolean => mealIdentityKey(left) === mealIdentityKey(right);
+export const sameFoods = (left: readonly FoodPortion[], right: readonly FoodPortion[]): boolean =>
+  mealIdentityKey(left) === mealIdentityKey(right);
 
 /** Newest first: by the day the meal belongs to, then by its clock time. */
 const newestFirst = (a: MealInstance, b: MealInstance): number =>
@@ -97,8 +95,7 @@ export type InstanceRow = {
   readonly viewing: boolean;
 };
 
-const reading = (value: number | null): string | null =>
-  value === null ? null : String(value);
+const reading = (value: number | null): string | null => (value === null ? null : String(value));
 
 const instanceRow = (instance: MealInstance, viewedId: string): InstanceRow => {
   const change =

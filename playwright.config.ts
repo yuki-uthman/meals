@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test';
 
 // The oracle drives the BUILT bundle, not the dev server: what GitHub Pages
 // serves is what is judged. tests/support/local-stack.ts brings up Supabase,
@@ -15,4 +15,4 @@ export default defineConfig({
     ...devices['Desktop Chrome'],
     viewport: { width: 360, height: 800 },
   },
-})
+});

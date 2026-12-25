@@ -1,7 +1,12 @@
 import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { startLocalStack, type LocalStack } from '../support/local-stack';
-import { createAccounts, removeAccounts, type Account, type SeededAccounts } from '../support/accounts';
+import {
+  createAccounts,
+  removeAccounts,
+  type Account,
+  type SeededAccounts,
+} from '../support/accounts';
 
 /**
  * Public oracle for value 10: lookup by food.
@@ -376,7 +381,9 @@ const figureText = async (page: Page, figure: (typeof FIGURE_NAMES)[number]): Pr
 
 // --- The oracle -------------------------------------------------------------
 
-test('typing a food summarises and lists every past meal that contained it', async ({ browser }) => {
+test('typing a food summarises and lists every past meal that contained it', async ({
+  browser,
+}) => {
   const phone = await openLookup(browser, accounts.owner);
 
   // The navigation now carries Lookup, which value 9's design said would arrive here.
@@ -465,7 +472,9 @@ test('typing a food summarises and lists every past meal that contained it', asy
     }
 
     // A result is one control, because it opens that meal.
-    expect(await controlCount(row), `${where} offers one way to open its meal`).toBeLessThanOrEqual(1);
+    expect(await controlCount(row), `${where} offers one way to open its meal`).toBeLessThanOrEqual(
+      1,
+    );
   }
 
   // The breakfast with Oats contains no rice, so nothing of it is here.

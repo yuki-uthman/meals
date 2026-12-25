@@ -126,8 +126,7 @@ const dim = (control: HTMLElement, dimmed: boolean): HTMLElement => {
  */
 const filledCell = (cell: FilledCell, handlers: HistoryHandlers): HTMLElement => {
   const control = document.createElement('button');
-  control.className =
-    cell.readings.length > 1 ? 'history__tap history__tap--pair' : 'history__tap';
+  control.className = cell.readings.length > 1 ? 'history__tap history__tap--pair' : 'history__tap';
   control.type = 'button';
   control.setAttribute('aria-label', cell.name);
   control.setAttribute(
@@ -201,7 +200,7 @@ const monthSeparator = (month: string, columns: number): HTMLElement => {
   return line;
 };
 
-const gridTable = (rows: readonly HistoryRow[], view: HistoryView, handlers: HistoryHandlers): HTMLElement => {
+const gridTable = (rows: readonly HistoryRow[], handlers: HistoryHandlers): HTMLElement => {
   const table = document.createElement('table');
   table.className = 'history__grid';
 
@@ -215,7 +214,7 @@ const gridTable = (rows: readonly HistoryRow[], view: HistoryView, handlers: His
   // Every header, the night's included, is drawn the same way: upper case, bold,
   // letter-spaced. A transform changes only how a word is drawn, never the text a
   // reader or an oracle reads back.
-  historyHeaders(view).forEach((header) => {
+  historyHeaders().forEach((header) => {
     const cell = element('th', 'history__header', header);
     cell.setAttribute('scope', 'col');
     headRow.append(cell);
@@ -376,10 +375,7 @@ const searchField = (
   return box;
 };
 
-export const historyScreen = (
-  view: HistoryScreenView,
-  handlers: HistoryHandlers,
-): HTMLElement => {
+export const historyScreen = (view: HistoryScreenView, handlers: HistoryHandlers): HTMLElement => {
   const screen = element('div', 'history-screen');
   // The view and nothing else: there is no period control, because the grid runs
   // back to ninety days or the earliest recorded entry, whichever is earlier, and
@@ -411,7 +407,7 @@ export const historyScreen = (
   region.className = HISTORY_SCROLLER_CLASS;
   region.setAttribute('aria-label', HISTORY_REGION_LABEL);
   const rows = view.state.rows;
-  region.append(gridTable(searchHistoryRows(rows, view.query), view.view, handlers));
+  region.append(gridTable(searchHistoryRows(rows, view.query), handlers));
 
   /**
    * Searching redraws THE GRID and nothing else, as Lookup's field does: rebuilding
@@ -423,7 +419,7 @@ export const historyScreen = (
   const search = searchField(view.query, view.state.foods, (typed) => {
     handlers.onQuery(typed);
     const scrolled = region.scrollTop;
-    region.replaceChildren(gridTable(searchHistoryRows(rows, typed), view.view, handlers));
+    region.replaceChildren(gridTable(searchHistoryRows(rows, typed), handlers));
     region.scrollTop = scrolled;
   });
 

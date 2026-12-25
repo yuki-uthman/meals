@@ -34,8 +34,6 @@ export type HistoryWindow = {
   readonly nights: readonly NightInsulin[];
 };
 
-export const emptyHistoryWindow: HistoryWindow = { meals: [], nights: [] };
-
 /**
  * Which half of each pair the grid is showing. Before is coloured by the LEVEL
  * of the reading; Change and Both are coloured by the CHANGE, and never by the
@@ -64,14 +62,14 @@ export const historyCaption = (view: HistoryView): string =>
   view === 'before' ? LEVEL_CAPTION : CHANGE_CAPTION;
 
 /** The night column reads 'Night' in every view, so the header never shifts under the pills. */
-export const nightColumnHeader = (_view: HistoryView): string => 'Night';
+const nightColumnHeader = (): string => 'Night';
 
 /** The three meal columns, in the order the grid shows them. */
 export const HISTORY_SLOTS: readonly MealSlot[] = ['breakfast', 'lunch', 'dinner'];
 
-export const historyHeaders = (view: HistoryView): readonly string[] => [
+export const historyHeaders = (): readonly string[] => [
   ...HISTORY_SLOTS.map(slotLabel),
-  nightColumnHeader(view),
+  nightColumnHeader(),
 ];
 
 // --------------------------------------------------- how far back a grid runs
@@ -110,7 +108,7 @@ const earlier = (a: IsoDate | null, b: IsoDate): IsoDate => (a === null || b < a
  * own date, since a night sits in the row of the day it ends. Null when the
  * account has recorded nothing at all.
  */
-export const earliestRecordedDate = (window: HistoryWindow): IsoDate | null => {
+const earliestRecordedDate = (window: HistoryWindow): IsoDate | null => {
   let earliest: IsoDate | null = null;
   for (const meal of window.meals) earliest = earlier(earliest, meal.eatenOn);
   for (const night of window.nights) earliest = earlier(earliest, night.nightOn);
@@ -286,8 +284,7 @@ export const historyMonthLabel = (date: IsoDate): string =>
   localDate(date).toLocaleDateString(undefined, { month: 'long' });
 
 /** Its day and its column, and that there is nothing in it yet. */
-const emptyName = (label: string, column: string): string =>
-  `${label} ${column} nothing recorded`;
+const emptyName = (label: string, column: string): string => `${label} ${column} nothing recorded`;
 
 const empty = (label: string, column: string, target: CellTarget): EmptyCell => ({
   kind: 'empty',
@@ -468,7 +465,7 @@ export const historyRows = (
   dates: readonly IsoDate[],
   view: HistoryView,
 ): readonly HistoryRow[] => {
-  const nightColumn = nightColumnHeader(view);
+  const nightColumn = nightColumnHeader();
   // Where each month the grid reaches begins, read down the rows as they are shown:
   // the label goes on the first row of each month rather than on a fixed set of
   // twelve, so the separator marks THIS span and nothing wider.

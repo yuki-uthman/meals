@@ -1,7 +1,12 @@
 import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { createClient } from '@supabase/supabase-js';
 import { startLocalStack, type LocalStack } from '../support/local-stack';
-import { createAccounts, removeAccounts, type Account, type SeededAccounts } from '../support/accounts';
+import {
+  createAccounts,
+  removeAccounts,
+  type Account,
+  type SeededAccounts,
+} from '../support/accounts';
 
 /**
  * Public oracle for value 5, as revised: glucose is typed on the device's own number
@@ -174,8 +179,7 @@ const glucoseBeforeField = (page: Page): Locator =>
   page.getByLabel('Glucose before', { exact: true });
 const glucoseAfterField = (page: Page): Locator =>
   page.getByLabel('Glucose after', { exact: true });
-const doseField = (page: Page): Locator =>
-  page.getByLabel('Rapid-acting units', { exact: true });
+const doseField = (page: Page): Locator => page.getByLabel('Rapid-acting units', { exact: true });
 
 test('a glucose field opens the device keyboard with nothing drawn in the page, and a dose steps by one unit', async ({
   browser,

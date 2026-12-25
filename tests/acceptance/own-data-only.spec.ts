@@ -116,7 +116,7 @@ const scrollsHorizontally = (page: Page): Promise<boolean> =>
     return root.scrollWidth > root.clientWidth || document.body.scrollWidth > root.clientWidth;
   });
 
-test("the owning account reads its own day log and a second account reads none of it", async ({
+test('the owning account reads its own day log and a second account reads none of it', async ({
   browser,
 }) => {
   const phone = await openPhone(browser);

@@ -126,7 +126,8 @@ const toNightInsulin = (row: NightRow): NightInsulin => ({
   id: String(row.id),
   nightOn: String(row.night_on),
   units: asNumber(row.units) ?? 0,
-  takenAt: row.taken_at === null || row.taken_at === undefined ? null : new Date(String(row.taken_at)),
+  takenAt:
+    row.taken_at === null || row.taken_at === undefined ? null : new Date(String(row.taken_at)),
   bedtimeGlucose: asNumber(row.bedtime_glucose),
   foods: Array.isArray(row.night_foods)
     ? [...(row.night_foods as FoodRow[])].sort(byPosition).map(toFood)
@@ -206,8 +207,10 @@ const foodRows = (mealId: string, foods: readonly FoodRecording[]): Record<strin
   foodLines({ meal_id: mealId }, foods);
 
 /** The same lines, written against a night rather than a meal. */
-const nightFoodRows = (nightId: string, foods: readonly FoodRecording[]): Record<string, unknown>[] =>
-  foodLines({ night_id: nightId }, foods);
+const nightFoodRows = (
+  nightId: string,
+  foods: readonly FoodRecording[],
+): Record<string, unknown>[] => foodLines({ night_id: nightId }, foods);
 
 const rowIds = (rows: unknown): string[] =>
   (Array.isArray(rows) ? (rows as { id?: unknown }[]) : []).map((row) => String(row.id));
@@ -250,7 +253,11 @@ const updateMeal = async (
 ): Promise<SaveMealOutcome> => {
   // No user_id filter here either: the update policy is what limits this to the
   // caller's own row, so a guessed id touches nothing.
-  const updated = await client.from('meals').update(mealFields(recording)).eq('id', id).select('id');
+  const updated = await client
+    .from('meals')
+    .update(mealFields(recording))
+    .eq('id', id)
+    .select('id');
   if (updated.error !== null) return toSaveFailure(updated.error, updated.status);
 
   const existing = await client.from('meal_foods').select('id').eq('meal_id', id);

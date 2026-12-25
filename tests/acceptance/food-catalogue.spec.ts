@@ -1,7 +1,12 @@
 import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { startLocalStack, type LocalStack } from '../support/local-stack';
-import { createAccounts, removeAccounts, type SeededAccounts, type Account } from '../support/accounts';
+import {
+  createAccounts,
+  removeAccounts,
+  type SeededAccounts,
+  type Account,
+} from '../support/accounts';
 
 /**
  * Public oracle for value 14: a food is a record of its own.
@@ -94,7 +99,9 @@ const seedFood = async (owner: Account, name: string, foodType: string): Promise
     .select('id')
     .single();
   if (created.error || !created.data) {
-    throw new Error(`could not seed the food '${name}': ${created.error?.message ?? 'no row returned'}`);
+    throw new Error(
+      `could not seed the food '${name}': ${created.error?.message ?? 'no row returned'}`,
+    );
   }
   return created.data.id as string;
 };
@@ -192,7 +199,8 @@ const scrollsHorizontally = (page: Page): Promise<boolean> =>
 
 const save = (page: Page): Promise<void> => page.getByRole('button', { name: /^save$/i }).click();
 
-const cancel = (page: Page): Promise<void> => page.getByRole('button', { name: /^cancel$/i }).click();
+const cancel = (page: Page): Promise<void> =>
+  page.getByRole('button', { name: /^cancel$/i }).click();
 
 /** Opens New meal from a slot that has nothing logged, as value 3 established. */
 const logFromEmptyCard = async (page: Page, slot: string): Promise<void> => {
@@ -287,7 +295,7 @@ const chooseOption = async (page: Page, name: string): Promise<void> => {
   throw new Error(`no control offers the option '${name}'`);
 };
 
-test('a typed name offers the account\'s own foods, a chosen one brings its type, and a new one is created once', async ({
+test("a typed name offers the account's own foods, a chosen one brings its type, and a new one is created once", async ({
   browser,
 }) => {
   const phone = await openPhone(browser);
@@ -301,9 +309,13 @@ test('a typed name offers the account\'s own foods, a chosen one brings its type
   // An empty field offers the most recently used, and what it offers is this account's:
   // account B's Porridge is not reachable from here, and row-level security is the only
   // thing keeping it away.
-  await expect(offered(phone, ['Chicken rice']), 'the catalogue is offered unprompted').toHaveCount(1);
+  await expect(offered(phone, ['Chicken rice']), 'the catalogue is offered unprompted').toHaveCount(
+    1,
+  );
   await expect(offered(phone, ['Porridge']), "account B's food is never offered").toHaveCount(0);
-  expect(await bodyText(phone), "account B's food never reaches this page").not.toContain('Porridge');
+  expect(await bodyText(phone), "account B's food never reaches this page").not.toContain(
+    'Porridge',
+  );
 
   await nameField(phone).fill('chick');
 
@@ -387,9 +399,10 @@ test('a typed name offers the account\'s own foods, a chosen one brings its type
 
   await nameField(phone).fill('CHICKEN RICE');
   const createShouty = createControl(phone, 'CHICKEN RICE');
-  await expect(createShouty, 'a name not stored character for character offers creation').toHaveCount(
-    1,
-  );
+  await expect(
+    createShouty,
+    'a name not stored character for character offers creation',
+  ).toHaveCount(1);
   await createShouty.first().click();
 
   // A different type is chosen on purpose: if anything were written, the food would come back
@@ -483,7 +496,7 @@ test("one account's foods never reach another's Add food screen", async ({ brows
   await openAddFood(phone);
 
   // Account B's own catalogue is there, so an empty list would not be what is being proved.
-  await expect(offered(phone, ['Porridge']), "account B is offered its own food").toHaveCount(1);
+  await expect(offered(phone, ['Porridge']), 'account B is offered its own food').toHaveCount(1);
 
   await expect(offered(phone, ['Chicken rice'])).toHaveCount(0);
   await expect(offered(phone, ['Lentil soup'])).toHaveCount(0);

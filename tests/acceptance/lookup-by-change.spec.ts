@@ -1,7 +1,12 @@
 import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { startLocalStack, type LocalStack } from '../support/local-stack';
-import { createAccounts, removeAccounts, type Account, type SeededAccounts } from '../support/accounts';
+import {
+  createAccounts,
+  removeAccounts,
+  type Account,
+  type SeededAccounts,
+} from '../support/accounts';
 
 /**
  * Public oracle for value 11: lookup by change.
@@ -102,15 +107,60 @@ type SeedMeal = {
  */
 const seedMeals: readonly SeedMeal[] = [
   // +20: exactly the target.
-  { daysAgo: 2, slot: 'dinner', hour: 19, minute: 10, before: 120, after: 140, units: 6, riceAmount: 250 },
+  {
+    daysAgo: 2,
+    slot: 'dinner',
+    hour: 19,
+    minute: 10,
+    before: 120,
+    after: 140,
+    units: 6,
+    riceAmount: 250,
+  },
   // +22: 2 off.
-  { daysAgo: 3, slot: 'lunch', hour: 12, minute: 55, before: 130, after: 152, units: 7, riceAmount: 220 },
+  {
+    daysAgo: 3,
+    slot: 'lunch',
+    hour: 12,
+    minute: 55,
+    before: 130,
+    after: 152,
+    units: 7,
+    riceAmount: 220,
+  },
   // +17: 3 off.
-  { daysAgo: 4, slot: 'dinner', hour: 19, minute: 30, before: 100, after: 117, units: 5, riceAmount: 300 },
+  {
+    daysAgo: 4,
+    slot: 'dinner',
+    hour: 19,
+    minute: 30,
+    before: 100,
+    after: 117,
+    units: 5,
+    riceAmount: 300,
+  },
   // +28: 8 off, inside ±10 and outside ±5.
-  { daysAgo: 5, slot: 'lunch', hour: 12, minute: 20, before: 160, after: 188, units: 8, riceAmount: 180 },
+  {
+    daysAgo: 5,
+    slot: 'lunch',
+    hour: 12,
+    minute: 20,
+    before: 160,
+    after: 188,
+    units: 8,
+    riceAmount: 180,
+  },
   // −30: 50 off, outside every window.
-  { daysAgo: 6, slot: 'dinner', hour: 18, minute: 45, before: 185, after: 155, units: 9, riceAmount: 200 },
+  {
+    daysAgo: 6,
+    slot: 'dinner',
+    hour: 18,
+    minute: 45,
+    before: 185,
+    after: 155,
+    units: 9,
+    riceAmount: 200,
+  },
   // No after reading: no change, so absent from every window.
   { daysAgo: 7, slot: 'breakfast', hour: 7, minute: 40, before: 110, units: 4, riceAmount: 150 },
 ];
@@ -375,9 +425,10 @@ const expectResults = async (
   expected: readonly ResultExpectation[],
 ): Promise<void> => {
   const rows = await resultRows(page);
-  await expect(rows, `${where}: exactly ${expected.length} meal(s) are within the window`).toHaveCount(
-    expected.length,
-  );
+  await expect(
+    rows,
+    `${where}: exactly ${expected.length} meal(s) are within the window`,
+  ).toHaveCount(expected.length);
 
   for (const [index, result] of expected.entries()) {
     const at = `${where}, position ${index} (${result.daysAgo} day(s) ago)`;
@@ -429,7 +480,9 @@ const expectResults = async (
 
   // The meal with no after reading has no change, so nothing of it is ever listed.
   for (const value of NO_AFTER_VALUES) {
-    expect(listed, `${where}: a meal with no after reading is absent (${value})`).not.toContain(value);
+    expect(listed, `${where}: a meal with no after reading is absent (${value})`).not.toContain(
+      value,
+    );
   }
 
   // Nothing on this screen proposes a dose: it reports doses already taken.
@@ -453,10 +506,9 @@ test('a target and a window list the nearest meals, nearest first, with how far 
   }
 
   // The default window is plus or minus 5, before any chip is touched.
-  expect(
-    await chosen(await windowChip(phone, 5)),
-    'the window defaults to plus or minus 5',
-  ).toBe('true');
+  expect(await chosen(await windowChip(phone, 5)), 'the window defaults to plus or minus 5').toBe(
+    'true',
+  );
 
   await enterTarget(phone, '+20');
 
@@ -472,7 +524,9 @@ test('a target and a window list the nearest meals, nearest first, with how far 
 
   // ±2: only the exact meal and the one 2 off, in that order.
   await (await windowChip(phone, 2)).click();
-  expect(await chosen(await windowChip(phone, 2)), 'the chosen window is plus or minus 2').toBe('true');
+  expect(await chosen(await windowChip(phone, 2)), 'the chosen window is plus or minus 2').toBe(
+    'true',
+  );
   await expectResults(phone, 'at plus or minus 2', [exact, twoOff]);
 
   // ±10: the +28 meal joins them LAST, 8 off. The bound is checked against the fixture: 8 is
@@ -501,7 +555,9 @@ test('equal distances are broken by date, newer first', async ({ browser }) => {
   // test. The default stays plus or minus 5; it is chosen for a target of +20 and says nothing
   // about any other target.
   await (await windowChip(phone, 2)).click();
-  expect(await chosen(await windowChip(phone, 2)), 'the chosen window is plus or minus 2').toBe('true');
+  expect(await chosen(await windowChip(phone, 2)), 'the chosen window is plus or minus 2').toBe(
+    'true',
+  );
 
   await expectResults(phone, 'at a target of +21, at plus or minus 2', [
     { ...exact, distance: '1 off' },
@@ -511,7 +567,9 @@ test('equal distances are broken by date, newer first', async ({ browser }) => {
   expect(await scrollsHorizontally(phone)).toBe(false);
 });
 
-test('a target with nothing in the window says so and leaves the chips usable', async ({ browser }) => {
+test('a target with nothing in the window says so and leaves the chips usable', async ({
+  browser,
+}) => {
   const phone = await openByChange(browser, accounts.owner);
 
   await enterTarget(phone, '-400');
@@ -558,7 +616,9 @@ test('a result opens that meal', async ({ browser }) => {
   expect(await scrollsHorizontally(phone)).toBe(false);
 });
 
-test("another account's lookup by change reaches none of the owner's meals", async ({ browser }) => {
+test("another account's lookup by change reaches none of the owner's meals", async ({
+  browser,
+}) => {
   const phone = await openByChange(browser, accounts.stranger);
 
   // Row-level security is the only thing that scopes a read, and this account recorded nothing.

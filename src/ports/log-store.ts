@@ -2,7 +2,6 @@ import type { DayLog, FoodType, IsoDate, Meal } from '../domain/entry';
 import type { MealRecording } from '../domain/meal-draft';
 import type { NightRecording, NightWindow } from '../domain/night';
 import type { MealInstance } from '../domain/meal-identity';
-import type { RecentMeal } from '../domain/recent-readings';
 import type { HistoryWindow } from '../domain/history';
 import type { CatalogueFood } from '../domain/food-catalogue';
 

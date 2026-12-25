@@ -1,7 +1,12 @@
 import { test, expect, type Browser, type Locator, type Page } from '@playwright/test';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { startLocalStack, type LocalStack } from '../support/local-stack';
-import { createAccounts, removeAccounts, type Account, type SeededAccounts } from '../support/accounts';
+import {
+  createAccounts,
+  removeAccounts,
+  type Account,
+  type SeededAccounts,
+} from '../support/accounts';
 
 /**
  * Public oracle for value 13: the two palettes and the phone width.
@@ -153,13 +158,76 @@ type SeedMeal = {
  * Every meal shares the food 'Rice', which is what makes the earlier meals instances of one another.
  */
 const SEED_MEALS: readonly SeedMeal[] = [
-  { daysAgo: 0, slot: 'breakfast', hour: 7, minute: 40, before: 104, after: 186, units: 5, riceAmount: 210 },
-  { daysAgo: 0, slot: 'lunch', hour: 12, minute: 55, before: 112, after: 133, units: 6, riceAmount: 215 },
-  { daysAgo: 1, slot: 'dinner', hour: 19, minute: 10, before: 150, after: 110, units: 4, riceAmount: 220 },
-  { daysAgo: 2, slot: 'lunch', hour: 12, minute: 20, before: 138, after: 165, units: 7, riceAmount: 225 },
-  { daysAgo: 3, slot: 'dinner', hour: 19, minute: 30, before: 142, after: 175, units: 2, riceAmount: 230 },
-  { daysAgo: 4, slot: 'breakfast', hour: 7, minute: 20, before: 260, after: 200, units: 8, riceAmount: 235 },
-  { daysAgo: 5, slot: 'lunch', hour: 13, minute: 15, before: 64, after: 120, units: 9, riceAmount: 240 },
+  {
+    daysAgo: 0,
+    slot: 'breakfast',
+    hour: 7,
+    minute: 40,
+    before: 104,
+    after: 186,
+    units: 5,
+    riceAmount: 210,
+  },
+  {
+    daysAgo: 0,
+    slot: 'lunch',
+    hour: 12,
+    minute: 55,
+    before: 112,
+    after: 133,
+    units: 6,
+    riceAmount: 215,
+  },
+  {
+    daysAgo: 1,
+    slot: 'dinner',
+    hour: 19,
+    minute: 10,
+    before: 150,
+    after: 110,
+    units: 4,
+    riceAmount: 220,
+  },
+  {
+    daysAgo: 2,
+    slot: 'lunch',
+    hour: 12,
+    minute: 20,
+    before: 138,
+    after: 165,
+    units: 7,
+    riceAmount: 225,
+  },
+  {
+    daysAgo: 3,
+    slot: 'dinner',
+    hour: 19,
+    minute: 30,
+    before: 142,
+    after: 175,
+    units: 2,
+    riceAmount: 230,
+  },
+  {
+    daysAgo: 4,
+    slot: 'breakfast',
+    hour: 7,
+    minute: 20,
+    before: 260,
+    after: 200,
+    units: 8,
+    riceAmount: 235,
+  },
+  {
+    daysAgo: 5,
+    slot: 'lunch',
+    hour: 13,
+    minute: 15,
+    before: 64,
+    after: 120,
+    units: 9,
+    riceAmount: 240,
+  },
 ];
 
 /** A night record today, so Today's night card is populated, and earlier ones for the grid. */
@@ -382,7 +450,10 @@ const SCREENS: readonly Screen[] = [
     name: 'the night screen',
     reach: async (page) => {
       await (await control(page, /night insulin/i)).click();
-      await expect(page.getByLabel('Dose', { exact: true }), 'the night screen is drawn').toBeVisible();
+      await expect(
+        page.getByLabel('Dose', { exact: true }),
+        'the night screen is drawn',
+      ).toBeVisible();
     },
   },
   {
@@ -515,7 +586,12 @@ type Frame = { readonly locator: Locator; readonly identity: string };
 
 const contentFrame = async (page: Page): Promise<Frame> => {
   const main = page.getByRole('main');
-  if (await main.first().isVisible().catch(() => false)) {
+  if (
+    await main
+      .first()
+      .isVisible()
+      .catch(() => false)
+  ) {
     return { locator: main.first(), identity: "the screen's main region" };
   }
   const root = page.locator('#app');
@@ -542,9 +618,7 @@ const contentWidth = async (page: Page, where: string): Promise<number> => {
       return Number.isFinite(parsed) ? parsed : 0;
     };
     return (
-      element.getBoundingClientRect().width -
-      pixels(style.paddingLeft) -
-      pixels(style.paddingRight)
+      element.getBoundingClientRect().width - pixels(style.paddingLeft) - pixels(style.paddingRight)
     );
   });
   if (!Number.isFinite(measured)) {
@@ -595,10 +669,9 @@ for (const scheme of SCHEMES) {
     ).toBe(FILLED_ACCENT);
 
     const body = phone.locator('body');
-    expect(
-      await computed(body, 'background-color'),
-      `the ${scheme} ground is the canvas's`,
-    ).toBe(expectedPalette.ground);
+    expect(await computed(body, 'background-color'), `the ${scheme} ground is the canvas's`).toBe(
+      expectedPalette.ground,
+    );
     expect(await computed(body, 'color'), `the ${scheme} ink is the canvas's`).toBe(
       expectedPalette.ink,
     );
@@ -667,10 +740,9 @@ test('a change band is the same colour in both schemes', async ({ browser }) => 
 
   for (const [band, colours] of compared) {
     // A band states what happened, and it must not change its mind in the dark.
-    expect(
-      colours.dark,
-      `the ${band} band reads the same in the dark as in the light`,
-    ).toBe(colours.light);
+    expect(colours.dark, `the ${band} band reads the same in the dark as in the light`).toBe(
+      colours.light,
+    );
   }
 });
 
@@ -693,10 +765,9 @@ for (const scheme of SCHEMES) {
 
     const headingFamily = await computed(heading, 'font-family');
     const serifFallback = /Georgia|serif/i.exec(headingFamily);
-    expect(
-      headingFamily,
-      `a heading names Fraunces in ${scheme} (got: ${headingFamily})`,
-    ).toMatch(/Fraunces/i);
+    expect(headingFamily, `a heading names Fraunces in ${scheme} (got: ${headingFamily})`).toMatch(
+      /Fraunces/i,
+    );
     expect(
       serifFallback,
       `a heading declares a serif fallback behind Fraunces, so the app is usable before the fonts arrive (got: ${headingFamily})`,
@@ -707,10 +778,9 @@ for (const scheme of SCHEMES) {
     ).toBeLessThan(headingFamily.search(/Georgia|serif/i));
 
     const bodyFamily = await computed(phone.locator('body'), 'font-family');
-    expect(
-      bodyFamily,
-      `body text names IBM Plex Sans in ${scheme} (got: ${bodyFamily})`,
-    ).toMatch(/IBM Plex Sans/i);
+    expect(bodyFamily, `body text names IBM Plex Sans in ${scheme} (got: ${bodyFamily})`).toMatch(
+      /IBM Plex Sans/i,
+    );
     expect(
       /system-ui|sans-serif/i.exec(bodyFamily),
       `body text declares a sans fallback behind IBM Plex Sans (got: ${bodyFamily})`,
