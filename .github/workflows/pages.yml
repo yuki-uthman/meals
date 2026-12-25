@@ -3,6 +3,9 @@ name: Publish to GitHub Pages
 # Builds the static bundle and publishes it, which is how the URL in the
 # observation comes to exist. This is the same `npm run build` the acceptance run
 # builds with, so what Pages serves is what the oracle judged.
+#
+# Nothing is published until ci.yml has passed for this commit: the quick checks
+# and the whole acceptance suite. A failure there stops the build and the deploy.
 
 on:
   push:
@@ -20,7 +23,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+    with:
+      acceptance: true
+    permissions:
+      contents: read
+
   build:
+    needs: checks
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
